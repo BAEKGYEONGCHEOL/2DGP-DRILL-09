@@ -35,6 +35,7 @@ class AutoRun:
         # RUN 상태에 들어올 때 dir 처리
         if press_a(e):   # 만약에 a 키를 눌러서 들어왔으면
             self.boy.dir = self.boy.face_dir = 1    # 오른쪽 방향으로 먼저 달리기 시작
+        self.boy_wait_auto_run_start_time = get_time()  # AUTO_RUN 상태에 들어온 시간 기록
 
     def exit(self, e):
         pass
@@ -47,6 +48,11 @@ class AutoRun:
             self.boy.dir = self.boy.face_dir = -1
         elif self.boy.x - 50 < 0:
             self.boy.dir = self.boy.face_dir = 1
+
+        # AUTO_RUN 상태에서 5초가 지났으면
+        if get_time() - self.boy_wait_auto_run_start_time > 5.0:
+            # state_machine 에게 TIME_OUT 이벤트 전달!
+            self.boy.state_machine.handle_state_event(('TIME_OUT', None))
 
     def draw(self):
         if self.boy.face_dir == 1: # right
