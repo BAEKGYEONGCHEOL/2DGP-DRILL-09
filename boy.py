@@ -43,16 +43,16 @@ class AutoRun:
         self.boy.frame = (self.boy.frame + 1) % 8
         self.boy.x += self.boy.dir * 5
         # 화면 바깥으로 나가지 않도록 처리
-        if self.boy.x + 100 > 800:
+        if self.boy.x + 50 > 800:
             self.boy.dir = self.boy.face_dir = -1
-        elif self.boy.x - 100 < 0:
+        elif self.boy.x - 50 < 0:
             self.boy.dir = self.boy.face_dir = 1
 
     def draw(self):
         if self.boy.face_dir == 1: # right
-            self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x, self.boy.y)
+            self.boy.image.clip_composite_draw(self.boy.frame * 100, 100, 100, 100, 0, '', self.boy.x, self.boy.y + 35, 200, 200)
         else: # face_dir == -1: # left
-            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
+            self.boy.image.clip_composite_draw(self.boy.frame * 100, 0, 100, 100, 0, '', self.boy.x, self.boy.y + 35, 200, 200)
 
 
 class Run:
@@ -147,7 +147,7 @@ class Boy:
                 # SLEEP 상태에서 space_down 이벤트가 발생하면 IDLE 상태가 됨
                 self.SLEEP : {space_down : self.IDLE},
                 # IDLE 상태에서 time_out 이벤트가 발생하면 SLEEP 상태가 됨
-                # IDLE 상태(RUN 상태에서 양쪽 방향키를 동시에 눌렀을 때)에서 한 쪽 방향키를 떼었을 때 반대 방향으로 달리게 하기 위해서 right_down, right_up, left_down, left_up 이벤트도 추가
+                # IDLE 상태(RUN 상태에서 양쪽 방향키를 동시에 눌렀을 때)에서 한 쪽 방향키를 떼었을 때 반대 방향으로 달리게 하기 위해서 right_down, right_up, left_down, left_up 이벤트도 추가, a키를 누르면 AUTO_RUN 상태로 변환!
                 self.IDLE : {time_out : self.SLEEP, right_down : self.RUN, right_up : self.RUN, left_down : self.RUN, left_up : self.RUN, press_a : self.AUTO_RUN},
                 # 여기서 right_down 과 left_down 은 RUN 상태에서 반대 방향키를 눌렀을 때 IDLE 상태로 가게 되는 경우이다.
                 self.RUN : {right_down : self.IDLE, right_up : self.IDLE, left_down : self.IDLE, left_up : self.IDLE},
