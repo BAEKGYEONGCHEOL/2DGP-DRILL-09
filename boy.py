@@ -1,5 +1,5 @@
 from pico2d import load_image, get_time
-from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT
+from sdl2 import SDL_KEYDOWN, SDLK_SPACE, SDLK_RIGHT, SDL_KEYUP, SDLK_LEFT, SDLK_a
 
 from state_machine import StateMachine
 
@@ -21,6 +21,38 @@ def right_up(e):
 
 def left_up(e):
     return e[0] == 'INPUT' and e[1].type == SDL_KEYUP and e[1].key == SDLK_LEFT
+
+def press_a(e):
+    return e[0] == 'INPUT' and e[1].type == SDL_KEYDOWN and e[1].key == SDLK_a
+
+
+class AutoRun:
+
+    def __init__(self, boy):
+        self.boy = boy
+
+    def enter(self, e): # e = motivating_event
+        # RUN 상태에 들어올 때 dir 처리
+        if press_a(e):   # 만약에 a 키를 눌러서 들어왔으면
+            self.boy.dir = self.boy.face_dir = 1    # 오른쪽 방향으로 먼저 달리기 시작
+
+    def exit(self, e):
+        pass
+
+    def do(self):
+        self.boy.frame = (self.boy.frame + 1) % 8
+        self.boy.x += self.boy.dir * 5
+        # 화면 바깥으로 나가지 않도록 처리
+        if self.boy.x + 100 > 800:
+            self.boy.dir = self.boy.face_dir = -1
+        elif self.boy.x - 100 < 0:
+            self.boy.dir = self.boy.face_dir = 1
+
+    def draw(self):
+        if self.boy.face_dir == 1: # right
+            self.boy.image.clip_draw(self.boy.frame * 100, 100, 100, 100, self.boy.x, self.boy.y)
+        else: # face_dir == -1: # left
+            self.boy.image.clip_draw(self.boy.frame * 100, 0, 100, 100, self.boy.x, self.boy.y)
 
 
 class Run:
@@ -108,6 +140,7 @@ class Boy:
         self.IDLE = Idle(self)
         self.SLEEP = Sleep(self)    # 새로운 SLEEP 상태 생성
         self.RUN = Run(self)        # 새로운 RUN 상태 생성
+        self.AUTO_RUN = AutoRun(self)   # 새로운 AUTO_RUN 상태 생성
         self.state_machine = StateMachine(
             self.IDLE,  # 시작 상태는 IDLE 상태
             {
@@ -115,9 +148,11 @@ class Boy:
                 self.SLEEP : {space_down : self.IDLE},
                 # IDLE 상태에서 time_out 이벤트가 발생하면 SLEEP 상태가 됨
                 # IDLE 상태(RUN 상태에서 양쪽 방향키를 동시에 눌렀을 때)에서 한 쪽 방향키를 떼었을 때 반대 방향으로 달리게 하기 위해서 right_down, right_up, left_down, left_up 이벤트도 추가
-                self.IDLE : {time_out : self.SLEEP, right_down : self.RUN, right_up : self.RUN, left_down : self.RUN, left_up : self.RUN},
+                self.IDLE : {time_out : self.SLEEP, right_down : self.RUN, right_up : self.RUN, left_down : self.RUN, left_up : self.RUN, press_a : self.AUTO_RUN},
                 # 여기서 right_down 과 left_down 은 RUN 상태에서 반대 방향키를 눌렀을 때 IDLE 상태로 가게 되는 경우이다.
-                self.RUN : {right_down : self.IDLE, right_up : self.IDLE, left_down : self.IDLE, left_up : self.IDLE}
+                self.RUN : {right_down : self.IDLE, right_up : self.IDLE, left_down : self.IDLE, left_up : self.IDLE},
+                # AUTO_RUN 상태에서는 time_out 이벤트가 발생하면 IDLE 상태가 되고, right_down, left_down 이벤트가 발생하면 RUN 상태가 된다.
+                self.AUTO_RUN : {time_out : self.IDLE, right_down : self.RUN, left_down : self.RUN},
             }
         )
 
