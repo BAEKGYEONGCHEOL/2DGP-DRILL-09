@@ -42,7 +42,7 @@ class AutoRun:
 
     def do(self):
         self.boy.frame = (self.boy.frame + 1) % 8
-        self.boy.x += self.boy.dir * 5
+        self.boy.x += self.boy.dir * 10
         # 화면 바깥으로 나가지 않도록 처리
         if self.boy.x + 50 > 800:
             self.boy.dir = self.boy.face_dir = -1
